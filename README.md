@@ -1,72 +1,82 @@
-# Ragwise
+# Ragwise API (Backend)
 
-A small document-grounded Q&A workspace. The React client talks to a TypeScript/Express API that extracts and chunks documents, creates Gemini embeddings, stores them in MongoDB, retrieves passages with Atlas Vector Search, and asks Gemini to answer with inline source references.
+## What this project does
+
+The backend is a TypeScript and Express API for Ragwise, a document-grounded Q&A app. It manages user accounts and sessions, document uploads, text extraction, chat, and communication with MongoDB Atlas and the Gemini API. User-owned documents and search results are kept scoped to the signed-in user.
+
+## How it works
+
+1. A signed-in user uploads a PDF, DOCX, or UTF-8 TXT file.
+2. The API extracts its text, splits it into overlapping chunks, requests Gemini embeddings, and stores the document, chunks, and vectors in MongoDB.
+3. When the user asks a question, the API embeds the question and searches the Atlas Vector Search index for relevant chunks belonging to that user.
+4. Gemini generates a response using the retrieved excerpts when available. The API returns the answer and source information to the frontend.
+
+Image-only/scanned PDFs are not OCR processed.
 
 ## Requirements
 
 - Node.js 20 or newer
-- A MongoDB Atlas cluster with Atlas Vector Search enabled
+- MongoDB Atlas, with a database user that can read/write the database and inspect Search indexes
 - A Gemini API key
+- An Atlas Vector Search index configured as described below
 
-## Local setup
+## Configure and run
 
-1. Install dependencies from the project root:
+From a terminal in this `server` directory:
 
-   ```powershell
-   npm install
-   ```
+```powershell
+npm install
+Copy-Item .env.example .env
+```
 
-2. Create the backend environment file:
+Edit `.env` and set at least `MONGODB_URI`, `GEMINI_API_KEY`, and `AUTH_JWT_SECRET`. The JWT secret must be a private random value of at least 32 characters. For local HTTP development, use `AUTH_COOKIE_SECURE=false`; set it to `true` when the API is served over HTTPS.
 
-   ```powershell
-   Copy-Item server\.env.example server\.env
-   ```
+Start the API:
 
-   Set `MONGODB_URI` and `GEMINI_API_KEY` in `server\.env`, and set `AUTH_JWT_SECRET` to a private random value of at least 32 characters. For example, generate one without displaying it with:
+```powershell
+npm run dev
+```
 
-   ```powershell
-   node -e "require('node:fs').appendFileSync('server/.env', '\nAUTH_JWT_SECRET=' + require('node:crypto').randomBytes(48).toString('base64url') + '\n')"
-   ```
+The API listens at `http://localhost:4000` by default. The frontend is a separate app; follow [`client/README.md`](../client/README.md) to start it.
 
-   Set `AUTH_COOKIE_SECURE=true` when serving the API over HTTPS; leave it `false` for local HTTP development. The Gemini key and JWT secret are read only by the backend. The default generation model is `gemini-3.6-flash`; embeddings use `gemini-embedding-2` with 768 dimensions.
+## Environment variables
 
-3. Start the API and frontend:
+Copy [`server/.env.example`](.env.example) to `server/.env`. The backend loads that file when it starts.
 
-   ```powershell
-   npm run dev
-   ```
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `MONGODB_URI` | Yes | — | MongoDB Atlas connection string. |
+| `GEMINI_API_KEY` | Yes | — | Google Gemini API key. Keep it in the backend only. |
+| `AUTH_JWT_SECRET` | Yes | — | Private signing secret, at least 32 characters. |
+| `PORT` | No | `4000` | Port for the API server. |
+| `MONGODB_DB_NAME` | No | `rag_pipeline` | MongoDB database name. |
+| `AUTH_COOKIE_SECURE` | No | `false` locally; `true` in production | Whether session cookies require HTTPS. |
+| `GEMINI_MODEL` | No | `gemini-3.6-flash` | Gemini text-generation model. |
+| `GEMINI_EMBEDDING_MODEL` | No | `gemini-embedding-2` | Gemini embedding model. |
+| `EMBEDDING_DIMENSIONS` | No | `768` | Embedding size; must match the Atlas index. |
+| `CHUNK_SIZE` | No | `1000` | Text chunk size in characters. |
+| `CHUNK_OVERLAP` | No | `150` | Overlap between chunks in characters; must be smaller than `CHUNK_SIZE`. |
+| `MAX_UPLOAD_MB` | No | `10` | Maximum upload size in megabytes. |
+| `VECTOR_INDEX_NAME` | No | `vector_index` | Name of the Atlas Vector Search index. |
+| `CLIENT_ORIGIN` | No | `http://localhost:5173` | Frontend origin allowed to make credentialed API requests. |
 
-   The API is at `http://localhost:4000`; Vite serves the public landing page at `http://localhost:5173` (or the next available port). Login is at `/login`, account creation at `/signup`, and the protected document workspace at `/workspace`. Local development allows Vite's loopback ports 5173–5199 for API requests.
+Never commit `.env` or expose backend secrets in frontend variables.
 
-4. Configure Atlas Vector Search before asking questions:
+## Atlas Vector Search setup
 
-   - In Atlas, open the `rag_pipeline` database and `chunks` collection. The backend creates the collection on startup.
-   - Create a Vector Search index named `vector_index`.
-   - Import the definition from [`server/vector-index.json`](./server/vector-index.json). It indexes `embedding` with 768 dimensions and cosine similarity, plus `ownerId` as a filter field. If changing an existing index, update/rebuild it with this definition. If you change `EMBEDDING_DIMENSIONS`, update the vector definition and re-embed documents.
-   - Wait for the index to become queryable. Check `http://localhost:4000/api/health`; vector search reports `ready` only after the configured index passes a probe query.
+1. In Atlas, select the database named by `MONGODB_DB_NAME` (default: `rag_pipeline`) and create a `chunks` collection if it does not exist.
+2. Create a Vector Search index on that collection named by `VECTOR_INDEX_NAME` (default: `vector_index`).
+3. Use [`vector-index.json`](vector-index.json) as the index definition. It indexes `embedding` with 768 dimensions and cosine similarity, and `ownerId` as a filter field.
+4. Wait for the index to become queryable. Check `http://localhost:4000/api/health`; vector search is ready only when the index definition and probe query pass.
 
-5. Upload a PDF, DOCX, or TXT file in the app. A document becomes ready after extraction, chunking, and embedding finish. Chat is enabled only when at least one document is ready and vector search is verified.
+If you change `EMBEDDING_DIMENSIONS`, update the index definition and re-embed stored documents.
 
-## Configuration
+## Checks
 
-See [`server/.env.example`](./server/.env.example). Chunk size and overlap are measured in characters. The overlap must be smaller than the chunk size. Uploads are limited to 10 MB by default. You can optionally copy [`client/.env.example`](./client/.env.example) to `client/.env` to override the API URL.
-
-MongoDB Atlas must allow the backend's network address and the configured database user must be able to read and write collections and inspect Search indexes. Keep `.env` files private; they are ignored by Git.
-
-## Verification
+Run these commands from the `server` directory:
 
 ```powershell
 npm run typecheck
 npm test
 npm run build
 ```
-
-The health endpoint checks that the Atlas Vector Search index exists, matches the configured vector dimensions, is queryable, and can execute a probe query. Actual document retrieval and Gemini answers require valid Atlas and Gemini credentials; upload and chat errors are returned to the UI rather than replaced with fallback answers.
-
-## Supported documents and limitations
-
-- PDF, DOCX, and UTF-8 TXT; image-only/scanned PDFs are not OCR processed.
-- Accounts use scrypt-hashed passwords and short-lived JWT access tokens in HttpOnly cookies. Refresh tokens are rotated, stored only as hashes in MongoDB, and revoked on logout. The workspace and document/chat APIs require a valid session; all documents and vector retrieval are scoped to their owner. Password reset and email verification are not implemented.
-- Documents uploaded before account ownership was added do not belong to a user account; upload them again after signing in to make them available in your private workspace.
-- Uploaded file contents are processed in memory and stored as text passages and embeddings in MongoDB.
-- Chat answers are constrained to retrieved passages and include citations; verify important claims against the source excerpts.
