@@ -1,8 +1,8 @@
 import { config as loadDotEnv } from "dotenv";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { z } from "zod";
 
-loadDotEnv({ path: fileURLToPath(new URL("../.env", import.meta.url)) });
+loadDotEnv({ path: resolve(__dirname, "../.env") });
 
 const environmentSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),

@@ -1,6 +1,5 @@
 import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { SignJWT, jwtVerify } from "jose";
 import { ObjectId } from "mongodb";
 import type { Request } from "express";
 import { config } from "./config.js";
@@ -9,6 +8,7 @@ import type { SessionRecord, UserRecord } from "./documents.js";
 
 const scrypt = promisify(scryptCallback);
 const jwtKey = new TextEncoder().encode(config.AUTH_JWT_SECRET);
+const loadJose = new Function("return import('jose')") as () => Promise<typeof import("jose")>;
 export const ACCESS_TOKEN_SECONDS = 15 * 60;
 const REFRESH_TOKEN_DAYS = 7;
 
@@ -96,6 +96,7 @@ export async function verifyPassword(user: UserRecord, password: string): Promis
 }
 
 async function createAccessToken(userId: ObjectId, sessionId: ObjectId): Promise<string> {
+  const { SignJWT } = await loadJose();
   return new SignJWT({ sid: sessionId.toHexString() })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(userId.toHexString())
@@ -243,6 +244,7 @@ export async function authenticateRequest(
   }
 
   try {
+    const { jwtVerify } = await loadJose();
     const { payload } = await jwtVerify(token, jwtKey, {
       algorithms: ["HS256"],
       issuer: "rag-pipeline",
@@ -296,6 +298,7 @@ export async function revokeCurrentSession(request: Request): Promise<void> {
   if (typeof token !== "string") return;
   let sessionId: ObjectId;
   try {
+    const { jwtVerify } = await loadJose();
     const { payload } = await jwtVerify(token, jwtKey, {
       algorithms: ["HS256"],
       issuer: "rag-pipeline",
