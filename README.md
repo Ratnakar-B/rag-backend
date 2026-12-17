@@ -1,8 +1,8 @@
-# Ragwise API (Backend)
+# RAG Pipeline API (Backend)
 
 ## What this project does
 
-The backend is a TypeScript and Express API for Ragwise, a document-grounded Q&A app. It manages user accounts and sessions, document uploads, text extraction, chat, and communication with MongoDB Atlas and the Gemini API. User-owned documents and search results are kept scoped to the signed-in user.
+The backend is a TypeScript and Express API for RAG Pipeline, a document-grounded Q&A app. It manages user accounts and sessions, document uploads, text extraction, chat, and communication with MongoDB Atlas and the Gemini API. User-owned documents and search results are kept scoped to the signed-in user.
 
 ## How it works
 
