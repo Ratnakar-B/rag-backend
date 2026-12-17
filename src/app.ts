@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import express from "express";
-import rateLimit from "express-rate-limit";
-import helmet from "helmet";
+import * as rateLimitModule from "express-rate-limit";
+import * as helmetModule from "helmet";
 import multer from "multer";
 import { ObjectId } from "mongodb";
 import { z } from "zod";
@@ -32,6 +32,9 @@ import {
 import { extractDocumentText } from "./services/documentText.js";
 import { embedDocuments, embedQuestion, generateAnswer } from "./services/gemini.js";
 import { checkVectorIndex, searchSimilarChunks } from "./services/vectorSearch.js";
+
+const rateLimit = rateLimitModule.default;
+const helmet = helmetModule.default;
 
 class HttpError extends Error {
   constructor(
