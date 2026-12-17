@@ -50,7 +50,7 @@ Copy [`server/.env.example`](.env.example) to `server/.env`. The backend loads t
 | `AUTH_JWT_SECRET` | Yes | — | Private signing secret, at least 32 characters. |
 | `PORT` | No | `4000` | Port for the API server. |
 | `MONGODB_DB_NAME` | No | `rag_pipeline` | MongoDB database name. |
-| `AUTH_COOKIE_SECURE` | No | `false` locally; `true` in production | Whether session cookies require HTTPS. |
+| `AUTH_COOKIE_SECURE` | No | `false` locally; `true` in production | Whether session cookies require HTTPS. Secure cookies use `SameSite=None` for cross-origin production deployments; local HTTP cookies use `SameSite=Lax`. |
 | `GEMINI_MODEL` | No | `gemini-3.6-flash` | Gemini text-generation model. |
 | `GEMINI_EMBEDDING_MODEL` | No | `gemini-embedding-2` | Gemini embedding model. |
 | `EMBEDDING_DIMENSIONS` | No | `768` | Embedding size; must match the Atlas index. |

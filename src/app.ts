@@ -163,17 +163,18 @@ export function createApp(): express.Express {
     tokens: Awaited<ReturnType<typeof registerUser>>,
   ): void {
     const secure = config.AUTH_COOKIE_SECURE === "true";
+    const sameSite = secure ? "none" : "lax";
     response.cookie(ACCESS_COOKIE, tokens.accessToken, {
       httpOnly: true,
       secure,
-      sameSite: "lax",
+      sameSite,
       path: "/",
       maxAge: ACCESS_TOKEN_SECONDS * 1000,
     });
     response.cookie(REFRESH_COOKIE, tokens.refreshToken, {
       httpOnly: true,
       secure,
-      sameSite: "lax",
+      sameSite,
       path: "/api/auth",
       maxAge: refreshTokenMaxAge(),
     });
@@ -219,13 +220,13 @@ export function createApp(): express.Express {
     response.clearCookie(ACCESS_COOKIE, {
       httpOnly: true,
       secure: config.AUTH_COOKIE_SECURE === "true",
-      sameSite: "lax",
+      sameSite: config.AUTH_COOKIE_SECURE === "true" ? "none" : "lax",
       path: "/",
     });
     response.clearCookie(REFRESH_COOKIE, {
       httpOnly: true,
       secure: config.AUTH_COOKIE_SECURE === "true",
-      sameSite: "lax",
+      sameSite: config.AUTH_COOKIE_SECURE === "true" ? "none" : "lax",
       path: "/api/auth",
     });
     response.status(204).end();
