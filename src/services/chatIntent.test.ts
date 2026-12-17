@@ -4,7 +4,7 @@ import {
   isConversationalMessage,
   isDocumentWalkthroughRequest,
   requestsSources,
-} from "./chatIntent";
+} from "./chatIntent.js";
 
 test("recognizes standalone greetings and pleasantries", () => {
   for (const message of ["Hi", "Hello!", "  hey there  ", "Good morning.", "Thank you!"]) {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chunkText } from "./chunkText";
+import { chunkText } from "./chunkText.js";
 
 test("splits long text into chunks with the configured overlap", () => {
   const chunks = chunkText("abcdefghijklmnopqrstuvwxyz", 10, 2);

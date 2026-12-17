@@ -1,8 +1,8 @@
 import type { Document } from "mongodb";
 import { ObjectId } from "mongodb";
-import { config } from "../config";
-import type { ChunkRecord } from "../documents";
-import { getDatabase } from "../db";
+import { config } from "../config.js";
+import type { ChunkRecord } from "../documents.js";
+import { getDatabase } from "../db.js";
 
 interface SearchIndexField {
   type?: string;

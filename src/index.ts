@@ -1,6 +1,6 @@
-import { createApp } from "./app";
-import { config } from "./config";
-import { closeDatabase, connectToDatabase } from "./db";
+import { createApp } from "./app.js";
+import { config } from "./config.js";
+import { closeDatabase, connectToDatabase } from "./db.js";
 
 async function start(): Promise<void> {
   await connectToDatabase();

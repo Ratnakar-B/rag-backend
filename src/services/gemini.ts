@@ -1,5 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import { config } from "../config";
+import { config } from "../config.js";
 
 const gemini = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY });
 const EMBEDDING_BATCH_SIZE = 50;

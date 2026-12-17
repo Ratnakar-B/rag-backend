@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createPasswordCredentials, verifyPassword } from "./auth";
-import type { UserRecord } from "./documents";
+import { createPasswordCredentials, verifyPassword } from "./auth.js";
+import type { UserRecord } from "./documents.js";
 import { ObjectId } from "mongodb";
 
 test("password credentials use a salted hash and verify the original password", async () => {

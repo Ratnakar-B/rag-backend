@@ -3,9 +3,9 @@ import { promisify } from "node:util";
 import { SignJWT, jwtVerify } from "jose";
 import { ObjectId } from "mongodb";
 import type { Request } from "express";
-import { config } from "./config";
-import { getDatabase } from "./db";
-import type { SessionRecord, UserRecord } from "./documents";
+import { config } from "./config.js";
+import { getDatabase } from "./db.js";
+import type { SessionRecord, UserRecord } from "./documents.js";
 
 const scrypt = promisify(scryptCallback);
 const jwtKey = new TextEncoder().encode(config.AUTH_JWT_SECRET);

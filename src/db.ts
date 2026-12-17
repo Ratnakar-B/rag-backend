@@ -1,5 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
-import { config } from "./config";
+import { config } from "./config.js";
 
 const client = new MongoClient(config.MONGODB_URI);
 let database: Db | undefined;

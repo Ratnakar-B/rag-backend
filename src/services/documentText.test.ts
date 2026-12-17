@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { extractDocumentText } from "./documentText";
+import { extractDocumentText } from "./documentText.js";
 
 test("extracts and normalizes UTF-8 text files", async () => {
   const result = await extractDocumentText(

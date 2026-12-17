@@ -7,7 +7,7 @@ import helmet from "helmet";
 import multer from "multer";
 import { ObjectId } from "mongodb";
 import { z } from "zod";
-import { config } from "./config";
+import { config } from "./config.js";
 import {
   ACCESS_COOKIE,
   ACCESS_TOKEN_SECONDS,
@@ -20,18 +20,18 @@ import {
   registerUser,
   revokeRefreshToken,
   rotateRefreshToken,
-} from "./auth";
-import type { ChunkRecord, DocumentRecord } from "./documents";
-import { getDatabase } from "./db";
-import { chunkText } from "./services/chunkText";
+} from "./auth.js";
+import type { ChunkRecord, DocumentRecord } from "./documents.js";
+import { getDatabase } from "./db.js";
+import { chunkText } from "./services/chunkText.js";
 import {
   isConversationalMessage,
   isDocumentWalkthroughRequest,
   requestsSources,
-} from "./services/chatIntent";
-import { extractDocumentText } from "./services/documentText";
-import { embedDocuments, embedQuestion, generateAnswer } from "./services/gemini";
-import { checkVectorIndex, searchSimilarChunks } from "./services/vectorSearch";
+} from "./services/chatIntent.js";
+import { extractDocumentText } from "./services/documentText.js";
+import { embedDocuments, embedQuestion, generateAnswer } from "./services/gemini.js";
+import { checkVectorIndex, searchSimilarChunks } from "./services/vectorSearch.js";
 
 class HttpError extends Error {
   constructor(
